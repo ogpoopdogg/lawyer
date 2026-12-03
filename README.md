@@ -4,6 +4,14 @@ A private, voice-enabled "all-around lawyer" chat for personal use. It defaults 
 
 **Live page:** https://claude.ai/artifact/EazCvBf3gVEx129AJVT8N5 (private to the owner)
 
+## What it looks like
+
+You open the page at a law-office door (first visit only; one tap opens it). Inside is an illustrated office with an animated lawyer whose desk nameplate reads `ogpoopdogg`. The lawyer listens while you type or speak, writes on a legal pad while Claude works, and talks while the answer streams or is read aloud. The animations never hold up typing or answers.
+
+- **Fast / Thorough** switch: Fast uses Claude's default tier at low effort for quick questions. Thorough uses the most capable tier for serious matters.
+- **Case file** panel: the key facts, dates and open questions collected so far.
+- Type or talk: the text box always works; the mic button appears where voice input is available.
+
 ## How it runs
 
 `pocket-counsel.html` is published as a claude.ai Artifact. It uses three Artifact runtime capabilities, so it needs no API key and runs on the owner's own Claude account:
