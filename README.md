@@ -6,7 +6,7 @@ A private, voice-enabled "all-around lawyer" chat for personal use. It defaults 
 
 ## What it looks like
 
-You open the page at a law-office door (first visit only; one tap opens it). Inside is an illustrated office with an animated lawyer whose desk nameplate reads `PoopDogg`. The lawyer listens while you type or speak, writes on a legal pad while Claude works, and talks while the answer streams or is read aloud. The animations never hold up typing or answers.
+You open the page at a law-office door (first visit only; one tap opens it). Inside is an illustrated office with an animated lawyer whose desk nameplate reads `PoopDogg`. The lawyer listens while you type or speak, writes on a legal pad while Claude works, and keeps writing while the answer streams in. Replies are text only (no spoken voice). The animations never hold up typing or answers.
 
 - **Fast / Thorough** switch: Fast uses Claude's default tier at low effort for quick questions. Thorough uses the most capable tier for serious matters.
 - **Case file** panel: the key facts, dates and open questions collected so far.
@@ -15,13 +15,12 @@ You open the page at a law-office door (first visit only; one tap opens it). Ins
 
 ## How it runs
 
-`pocket-counsel.html` is published as a claude.ai Artifact. It uses three Artifact runtime capabilities, so it needs no API key and runs on the owner's own Claude account:
+`pocket-counsel.html` is published as a claude.ai Artifact. It uses two Artifact runtime capabilities, so it needs no API key and runs on the owner's own Claude account:
 
 | Capability | Used for |
 |---|---|
 | `sample` (with `images: true`) | Asking Claude (most capable tier), including photos of documents |
 | `dictation` | Speaking questions (Chromium browsers and the Claude desktop app only) |
-| `tts` | Reading replies aloud (falls back to the browser's speech voice where available) |
 
 Opened outside claude.ai, the page loads but can't reach Claude.
 
@@ -33,9 +32,10 @@ The full instructions are the `RULES` constant in `pocket-counsel.html`. In shor
 - Ask up to 4 follow-up questions about missing facts before advising.
 - Never invent statutes, cases, deadlines or URLs. Say "I cannot confirm this" when something can't be verified.
 - Flag high-stakes matters and point to Legal Aid Manitoba, a union rep, the right tribunal, or a lawyer.
-- End each answer with the laws it relied on. The page turns each one into a CanLII (Canada) or CourtListener (US) search link so you can check it.
+- Never send the client off to look up the law: state the rule, act and section itself. Only ask about the client's own facts.
+- End each answer with the laws it relied on, as optional CanLII (Canada) or CourtListener (US) search links.
 
-Claude can't browse the web from this page, so the sources come from its own knowledge. Always check them with the links.
+Claude can't browse the web from this page (the Artifact platform blocks it), so answers come from Claude's own legal knowledge and note when a figure may have changed.
 
 ## Updating
 

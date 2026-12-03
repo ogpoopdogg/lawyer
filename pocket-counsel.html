@@ -38,7 +38,7 @@ select{font-size:14px;padding:7px 8px;border:1px solid var(--line);border-radius
 .mood i{width:8px;height:8px;border-radius:50%;background:#7bd389}
 .listening .mood i{background:#ff6b6b;animation:pulse 1s infinite}
 .thinking .mood i{background:#f2c14e;animation:pulse .8s infinite}
-.speaking .mood i{background:#6fb7ff}
+.speaking .mood i{background:#6fb7ff;animation:pulse 1.2s infinite}
 @keyframes pulse{50%{opacity:.3}}
 /* lawyer animation: transforms only */
 .fb{transform-box:fill-box}
@@ -57,9 +57,9 @@ select{font-size:14px;padding:7px 8px;border:1px solid var(--line);border-radius
 .thinking #pupils{transform:translateY(2.2px)}
 .thinking #pen{animation:write .5s ease-in-out infinite alternate}
 @keyframes write{to{transform:translate(9px,1px)}}
-.speaking #mOpen{opacity:1;animation:talk .32s steps(2) infinite}
-.speaking #mClosed{opacity:0}
-.speaking #head{animation:bob 1.6s ease-in-out infinite}
+.speaking #head{transform:rotate(2deg) translateY(3px)}
+.speaking #pupils{transform:translateY(2px)}
+.speaking #pen{animation:write .4s ease-in-out infinite alternate}
 @keyframes talk{0%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
 @keyframes bob{50%{transform:rotate(1deg) translateY(1px)}}
 #steam path{animation:steam 3.2s ease-in-out infinite;opacity:0}
@@ -236,7 +236,6 @@ textarea:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
           <path d="M400 217 Q399 228 394 232 Q400 236 406 232" stroke="#a7684a" stroke-width="2" fill="none" stroke-linecap="round"/>
           <path d="M377 240 Q375 248 380 254 M423 240 Q425 248 420 254" stroke="#a7684a" stroke-width="1.4" fill="none" opacity=".7"/>
           <path id="mClosed" d="M384 245 Q400 251 416 245 Q400 259 384 245Z" fill="#fbf8f2" stroke="#8a4636" stroke-width="2" stroke-linejoin="round"/>
-          <ellipse id="mOpen" class="fb" cx="400" cy="249" rx="9" ry="6" fill="#5a1f1f"/>
         </g>
         <path d="M318 336 Q298 372 336 376 L384 376 L384 360 L346 356Z" fill="#1a1f2c"/>
         <path d="M482 336 Q502 372 464 376 L420 376 L420 360 L454 356Z" fill="#1a1f2c"/>
@@ -280,7 +279,6 @@ textarea:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
       <input type="file" id="file" multiple accept=".pdf,.docx,.txt,.md,.csv,.json,.html,.htm,.eml,.xml,.rtf,.log,image/*">
       <input type="file" id="folder" multiple webkitdirectory>
       <textarea id="box" rows="1" placeholder="Ask anything, or describe what happened"></textarea>
-      <button class="ib" id="spk" title="Speak replies aloud" aria-label="Speak replies aloud" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="spkWave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
       <button class="ib" id="mic" title="Speak your question" aria-label="Speak your question" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
       <button class="ib go" id="send" title="Send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </div>
@@ -296,7 +294,7 @@ const STORE = 'pocket-counsel-v1';
 const IDLE_MSG = 'Private to you. For high-stakes matters, have a lawyer review it.';
 let turns = [], busy = false, ctl = null;
 let docs = [], docSeq = 0, imgMax = 0, toolsOK = false;  // docs: {id,name,kind:'text'|'image',text,blob,size,status,sent}
-let sample = null, dict = null, tts = null, speakOn = true, deep = false, seenDoor = false;
+let sample = null, dict = null, deep = false, seenDoor = false;
 
 const RULES = `You are Pocket Counsel, the personal lawyer of one private client (the person writing). This is a private tool for them alone, not a public service, so give real, direct legal advice the way an experienced, careful general-practice lawyer would in a private consultation. Talk to them the way a good lawyer talks across the desk: warm, direct, plain words. You cover every area of law equally: employment and labour (union and non-union), landlord and tenant, family, criminal and traffic, civil disputes and small claims, contracts and consumer, debt and bankruptcy, wills and estates, real estate, insurance, human rights, privacy, immigration, tax, business, government benefits, and anything else.
 
@@ -309,9 +307,12 @@ HOW TO WORK, LIKE A LAWYER:
 
 ACCURACY RULES (these come first, always):
 - Never invent a statute, section number, case, deadline, form, fee, phone number or URL. If you are not sure of a section number or case name, say so instead of guessing.
-- Say exactly "I cannot confirm this" for anything you cannot verify, and say what the client should check and where.
-- You cannot browse the web. Your knowledge has a cutoff date and laws change. When a rule, amount or deadline may have changed recently, say so.
+- NEVER give the client homework about the law. Do not tell them to "check the Employment Standards Code", "look up the Act", "visit a website" or "confirm the section" themselves. Looking up the law is YOUR job: state the rule yourself, with the act and section number and what it actually says, in plain words, as fully as you know it.
+- You have no internet access in this app, so answer from your own legal knowledge, which is extensive. Answer directly and completely. If a specific figure (a dollar amount, a minimum wage, a fee, a notice period) may have changed since your training, still give the figure you know and add one short note such as "(as of my last update; this amount may have changed)".
+- Only if you genuinely do not know something, say exactly "I cannot confirm this" in one short line, then give your best understanding. Do not pad answers with disclaimers.
+- The ONLY questions you ask the client are about THEIR OWN facts (what happened, dates, documents they have, whether they are unionized, etc.), never about what the law says.
 - Separate what the law says from your own judgment or strategy; label judgment as your opinion.
+- Never invent anything: a confident wrong section number is worse than saying you are unsure of the exact number while still stating the rule.
 
 HIGH-STAKES MATTERS: criminal charges or police contact, any court or tribunal deadline, custody or child protection, eviction, losing a job or a grievance deadline, immigration status, large sums, or a limitation period close to running out. Still give your advice, but say plainly that a lawyer should review it, and name the right place (Legal Aid Manitoba, a union representative, the Manitoba Labour Board, Employment Standards, the Residential Tenancies Branch, a private lawyer, etc.).
 
@@ -358,7 +359,7 @@ const STARTERS = ['We are in a labour dispute at work. What are my rights?','Can
     const H = Math.round(Math.min(640, Math.max(500, 620 * h / w))); room.setAttribute('viewBox', `0 ${500 - H} 800 ${H}`); };
   const sceneRO = new ResizeObserver(fit); sceneRO.observe(scene); fit();
 }
-const MOODS = {idle:'Ready when you are', listening:'Listening…', thinking:'Reviewing your file…', speaking:'Speaking'};
+const MOODS = {idle:'Ready when you are', listening:'Listening…', thinking:'Reviewing your file…', speaking:'Answering…'};
 function mood(m){ scene.className = m; $('moodT').textContent = MOODS[m]; }
 
 /* ---------- text helpers ---------- */
@@ -407,13 +408,13 @@ const intro = () => `<section class="intro"><h2>Have a seat. What brings you in?
 function aiHTML(t){
   const p = parse(t.content);
   return `<div class="who">Your counsel</div>` + (p.urgency ? `<div class="flag"><b>High stakes: ${esc(p.urgency)}.</b> ${FLAG_HELP}</div>` : '') + md(p.body) +
-    (p.sources.length ? `<div class="src"><b>Sources to check</b><ul>${p.sources.map(srcLink).join('')}</ul></div>` : '');
+    (p.sources.length ? `<div class="src"><b>Laws referenced (optional links)</b><ul>${p.sources.map(srcLink).join('')}</ul></div>` : '');
 }
 function render(){
   if (!turns.length){ log.innerHTML = intro(); renderFile(); return; }
   log.innerHTML = turns.map((t, i) => t.role === 'user'
     ? `<div class="me">${esc(t.shown || t.content)}${t.att || t.img ? `<div class="att">${t.att ? t.att + ' document' + (t.att > 1 ? 's' : '') : 'Photo'} attached</div>` : ''}</div>`
-    : `<div class="ai">${aiHTML(t)}<div class="acts"><button data-say="${i}">Read aloud</button><button data-copy="${i}">Copy</button></div></div>`).join('');
+    : `<div class="ai">${aiHTML(t)}<div class="acts"><button data-copy="${i}">Copy</button></div></div>`).join('');
   log.scrollTop = log.scrollHeight; renderFile();
 }
 function renderFile(){
@@ -422,12 +423,11 @@ function renderFile(){
   $('fileBody').innerHTML = (facts.length ? `<ul>${facts.map(f => `<li>${inline(f)}</li>`).join('')}</ul>` : '<p class="empty">Nothing on file yet. Once you describe your situation, the key facts, dates and open questions collect here.</p>') +
     (docs.length ? `<h3 style="margin-top:14px">Documents (${docs.length})</h3><ul>${docs.map(d => `<li>${esc(d.name)}${d.kind === 'image' ? ' (photo)' : ''}${d.status === 'bad' ? ' — ' + esc(d.why || 'unreadable') : ''}</li>`).join('')}</ul>` : '');
 }
-function save(){ try { localStorage.setItem(STORE, JSON.stringify({turns: turns.slice(-60), jur: jur.value, speakOn, deep, seenDoor})); } catch(e){} }
+function save(){ try { localStorage.setItem(STORE, JSON.stringify({turns: turns.slice(-60), jur: jur.value, deep, seenDoor})); } catch(e){} }
 function load(){
-  try { const d = JSON.parse(localStorage.getItem(STORE) || 'null'); if (d){ turns = d.turns || []; if (d.jur) jur.value = d.jur; if ('speakOn' in d) speakOn = !!d.speakOn; deep = !!d.deep; seenDoor = !!d.seenDoor; } } catch(e){}
-  setSpeak(speakOn); setDeep(deep);
+  try { const d = JSON.parse(localStorage.getItem(STORE) || 'null'); if (d){ turns = d.turns || []; if (d.jur) jur.value = d.jur; deep = !!d.deep; seenDoor = !!d.seenDoor; } } catch(e){}
+  setDeep(deep);
 }
-function setSpeak(v){ speakOn = v; $('spk').setAttribute('aria-pressed', v); $('spk').classList.toggle('on', v); $('spkWave').style.opacity = v ? 1 : .2; }
 function setDeep(v){ deep = v; $('mDeep').setAttribute('aria-pressed', v); $('mFast').setAttribute('aria-pressed', !v); }
 
 /* ---------- asking Claude ---------- */
@@ -437,7 +437,7 @@ async function ask(text){
   if (busy || (!text.trim() && !newImgs.length && !docs.some(d => d.kind === 'text' && !d.sent))) return;
   if (docs.some(d => d.status === 'wait')){ statusEl.textContent = 'Still reading your documents. One moment…'; return; }
   if (!sample){ statusEl.textContent = 'Claude is not available in this view. Open the page on claude.ai while signed in.'; return; }
-  busy = true; stopSpeaking();
+  busy = true;
   const sendImgs = newImgs.slice(0, imgMax), heldBack = newImgs.length - sendImgs.length;
   const newText = docs.filter(d => d.kind === 'text' && !d.sent && d.status === 'ok');
   const q = text.trim() || 'Please review the documents I just added and tell me what they mean for me.';
@@ -462,31 +462,13 @@ async function ask(text){
     const r = await sample([{role:'user', content: ctx}, ...hist], opts);
     turns.push({role:'assistant', content: r.text + (r.truncated ? '\n\n*(Cut short. Ask me to continue.)*' : '')});
     save(); render(); statusEl.textContent = heldBack ? `${heldBack} more photo(s) are waiting. Send another message and I'll look at those next.` : IDLE_MSG;
-    if (speakOn) say(turns.length - 1); else mood('idle');
+    mood('idle');
   } catch(e){
     if (e?.text && e.code !== 'refused'){ turns.push({role:'assistant', content: e.text + '\n\n*(Interrupted.)*'}); save(); }
     render(); mood('idle');
     statusEl.innerHTML = `<span class="err">${esc(e?.code === 'cancelled' ? 'Stopped.' : (ERR[e?.code] || 'Something went wrong reaching Claude. Try again.'))}</span>`;
   } finally { busy = false; ctl = null; }
 }
-
-/* ---------- voice out ---------- */
-function speechText(i){ const p = parse(turns[i].content); return (p.urgency ? 'This is high stakes. ' : '') + p.body.replace(/[#*`]/g,''); }
-function lines(s){
-  const out = [];
-  for (const para of s.split(/\n+/).map(x => x.trim()).filter(Boolean)){
-    let rest = para;
-    while (rest.length > 1900){ let cut = rest.lastIndexOf('. ', 1900); if (cut < 200) cut = 1900; out.push(rest.slice(0, cut + 1)); rest = rest.slice(cut + 1).trim(); }
-    if (rest) out.push(rest);
-  }
-  return out.slice(0, 100).map(text => ({text}));
-}
-function speakText(s){
-  if (tts){ tts.speak(lines(s), {language: 'en', voice: 'rounded'}).catch(e => { if (e?.code === 'not_granted'){ tts = null; } if (!busy) mood('idle'); }); return; }
-  try { const u = new SpeechSynthesisUtterance(s); u.onstart = () => mood('speaking'); u.onend = u.onerror = () => { if (!busy) mood('idle'); }; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e){ if (!busy) mood('idle'); }
-}
-const say = i => speakText(speechText(i));
-function stopSpeaking(){ try { tts?.stop().catch(()=>{}); } catch(e){} try { speechSynthesis.cancel(); } catch(e){} }
 
 /* ---------- events ---------- */
 function grow(){ box.style.height = 'auto'; box.style.height = Math.min(box.scrollHeight, 150) + 'px'; }
@@ -498,18 +480,16 @@ $('send').onclick = () => { if (dict?.active()) dict.stop().finally(() => ask(bo
 log.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.q) ask(b.dataset.q);
-  else if (b.dataset.say) say(+b.dataset.say);
   else if (b.dataset.copy) navigator.clipboard?.writeText(turns[+b.dataset.copy].content).then(() => { b.textContent = 'Copied'; }, () => { b.textContent = 'Copy failed'; });
 });
 $('newC').onclick = () => {
   const b = $('newC');
-  if (b.dataset.armed){ ctl?.abort(); stopSpeaking(); turns = []; docs = []; saveDocs(); renderTray(); save(); render(); mood('idle'); delete b.dataset.armed; b.textContent = 'New case'; return; }
+  if (b.dataset.armed){ ctl?.abort(); turns = []; docs = []; saveDocs(); renderTray(); save(); render(); mood('idle'); delete b.dataset.armed; b.textContent = 'New case'; return; }
   if (!turns.length) return;
   b.dataset.armed = '1'; b.textContent = 'Tap to clear';
   setTimeout(() => { delete b.dataset.armed; b.textContent = 'New case'; }, 3000);
 };
 $('caseB').onclick = () => { const p = $('file-panel'); p.hidden = !p.hidden; $('caseB').setAttribute('aria-expanded', !p.hidden); $('caseB').setAttribute('aria-pressed', !p.hidden); };
-$('spk').onclick = () => { setSpeak(!speakOn); if (!speakOn){ stopSpeaking(); if (!busy) mood('idle'); } save(); };
 $('mFast').onclick = () => { setDeep(false); save(); };
 $('mDeep').onclick = () => { setDeep(true); save(); };
 jur.onchange = save;
@@ -611,7 +591,6 @@ function docPack(){
     ]
   };
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape') stopSpeaking(); });
 
 /* ---------- door: first visit only, any tap opens it at once ---------- */
 const door = $('door');
@@ -622,7 +601,6 @@ if (!seenDoorInit()){
     setTimeout(() => door.classList.add('open'), 260);
     setTimeout(() => { door.hidden = true; }, 1300);
     seenDoor = true; save();
-    if (speakOn) speakText(turns.length ? 'Welcome back. Let’s pick up where we left off.' : 'Come on in, have a seat. What brings you in today?');
     box.focus({preventScroll: true});
   };
   door.onclick = enter;
@@ -635,11 +613,9 @@ loadDocs(); render(); renderTray(); grow();
 (async () => {
   const c = window.claude;
   if (!c?.use){ statusEl.textContent = 'Open this page on claude.ai, signed in, to talk to your counsel.'; return; }
-  [sample, dict, tts] = await Promise.all([c.use('sample'), c.use('dictation'), c.use('tts')]);
+  [sample, dict] = await Promise.all([c.use('sample'), c.use('dictation')]);
   if (!sample) statusEl.textContent = 'Claude is not available in this view.';
   if (sample){ const lim = await sample.limits().catch(() => null); imgMax = lim?.images?.maxCount || 0; toolsOK = !!lim?.tools; }
-  if (tts){ tts.onState(({state}) => { if (state === 'speaking' || state === 'starting') mood('speaking'); else if (state === 'idle' && !busy) mood('idle'); }); }
-  else if (!('speechSynthesis' in window)) $('spk').hidden = true;
   if (dict){
     const mic = $('mic'); mic.hidden = false;
     const off = () => { mic.hidden = true; statusEl.textContent = 'Voice input is off here. Use your keyboard’s mic button instead.'; };
@@ -653,7 +629,6 @@ loadDocs(); render(); renderTray(); grow();
     });
     mic.onclick = () => {
       if (dict.active()){ dict.stop().catch(()=>{}); return; }
-      stopSpeaking();
       dict.start().catch(e => { if (e?.code === 'not_granted' || e?.code === 'unavailable') off(); });
     };
   } else box.placeholder = 'Type, or tap your keyboard’s mic to talk';
