@@ -1,0 +1,315 @@
+<title>Pocket Counsel</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a private counsel's desk, calm and exact
+   IDEA a lawyer's consultation: they ask about your facts, then give advice with the authority cited
+   PICTURE the conversation itself, each answer laid out like a short legal opinion with its sources beneath
+   COLOUR white ground, near-black ink, court blue #1d3fd8 leading, red #c8102e only for high-stakes warnings
+   TYPE Space Grotesk 600 for the title, Inter for text
+   LAYOUT one screen: slim header with jurisdiction, chat filling the middle, composer pinned to the bottom with the mic */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1017);--ink:light-dark(#14161a,#e9ebf0);--mut:light-dark(#5b6170,#9aa1b2);--line:light-dark(#e3e6ec,#262b36);--soft:light-dark(#f2f4fa,#161b26);--blue:light-dark(#1d3fd8,#7c95ff);--blueInk:light-dark(#ffffff,#0d1017);--red:light-dark(#c8102e,#ff6b7f);--redSoft:light-dark(#fdecef,#2a1218)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow:hidden}
+.app{height:100%;display:grid;grid-template-rows:auto 1fr auto;max-width:860px;margin:0 auto}
+.pad{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:10px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+h1{font:600 26px/1.05 "Space Grotesk",system-ui,sans-serif;letter-spacing:-.02em;margin:0;flex:1 1 auto}
+h1 span{color:var(--blue)}
+select,button,textarea{font:inherit;color:inherit}
+select{font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);max-width:100%}
+.tbtn{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 12px;font-size:14px;cursor:pointer;min-height:40px}
+.tbtn:hover{background:var(--soft)}
+.tbtn[aria-pressed=true]{background:var(--blue);color:var(--blueInk);border-color:var(--blue)}
+#log{overflow-y:auto;padding-block:18px;display:flex;flex-direction:column;gap:16px;-webkit-overflow-scrolling:touch}
+.intro h2{font:600 32px/1.05 "Space Grotesk",system-ui,sans-serif;letter-spacing:-.02em;margin:6px 0 10px}
+.intro p{margin:0 0 14px;color:var(--mut);max-width:62ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:9px 14px;font-size:14px;cursor:pointer;text-align:left}
+.chip:hover{border-color:var(--blue)}
+.areas{margin-top:18px;font-size:14px;color:var(--mut)}
+.msg{max-width:100%}
+.me{align-self:flex-end;background:var(--blue);color:var(--blueInk);border-radius:16px 16px 4px 16px;padding:10px 14px;max-width:85%;white-space:pre-wrap;overflow-wrap:anywhere}
+.me .att{font-size:13px;opacity:.85;margin-top:4px}
+.ai{border-left:3px solid var(--blue);padding:2px 0 2px 14px;overflow-wrap:anywhere}
+.ai h3,.ai h4{font:600 17px/1.3 "Space Grotesk",system-ui,sans-serif;margin:14px 0 4px}
+.ai p{margin:0 0 10px}
+.ai ul,.ai ol{margin:0 0 10px;padding-left:22px}
+.ai a{color:var(--blue)}
+.ai code{background:var(--soft);padding:1px 4px;border-radius:4px;font-size:14px}
+.think{color:var(--mut);font-style:italic}
+.flag{background:var(--redSoft);border:1px solid var(--red);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:15px}
+.flag b{color:var(--red)}
+.flag a{color:var(--red)}
+.src{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:14px}
+.src b{display:block;margin-bottom:4px;font-size:13px;color:var(--mut);font-weight:600}
+.src li{margin-bottom:4px}
+.src a{white-space:nowrap}
+.acts{display:flex;gap:8px;margin-top:6px}
+.acts button{border:0;background:none;color:var(--mut);font-size:13px;cursor:pointer;padding:6px 4px}
+.acts button:hover{color:var(--blue)}
+.err{color:var(--red);font-size:14px}
+footer{border-top:1px solid var(--line);padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg)}
+.row{display:flex;gap:8px;align-items:flex-end}
+textarea{flex:1;resize:none;font-size:16px;line-height:1.4;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:var(--bg);max-height:160px;min-height:46px}
+textarea:focus,select:focus{outline:2px solid var(--blue);outline-offset:1px}
+.ib{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--soft);cursor:pointer;display:grid;place-items:center;flex:none}
+.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ib.go{background:var(--blue);border-color:var(--blue);color:var(--blueInk)}
+.ib.live{background:var(--red);border-color:var(--red);color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--red) 25%,transparent)}}
+@media(prefers-reduced-motion:reduce){.ib.live{animation:none}}
+.hint{font-size:13px;color:var(--mut);margin-top:6px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#partial{color:var(--mut);font-style:italic}
+#file{display:none}
+@media(max-width:600px){h1{font-size:22px}.intro h2{font-size:27px}header{gap:8px}}
+</style>
+
+<div class="app">
+  <header class="pad">
+    <h1>Pocket <span>Counsel</span></h1>
+    <select id="jur" aria-label="Jurisdiction">
+      <option value="Manitoba, Canada (provincial and federal law)">Manitoba + Canada</option>
+      <option value="Canada (federal law only)">Canada federal</option>
+      <option value="another Canadian province (I will say which)">Other province</option>
+      <option value="United States (federal law)">US federal</option>
+      <option value="a US state (I will say which)">US state</option>
+    </select>
+    <button class="tbtn" id="speakT" aria-pressed="false" title="Read replies aloud">Speak replies</button>
+    <button class="tbtn" id="newC">New case</button>
+  </header>
+
+  <main id="log" class="pad" aria-live="polite"></main>
+
+  <footer class="pad">
+    <div class="row">
+      <button class="ib" id="att" title="Add a photo of a document" aria-label="Add a photo of a document"><svg viewBox="0 0 24 24"><path d="M21 12.5l-8.5 8.5a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.7 5.7l-9 9a2 2 0 0 1-2.9-2.9l8.3-8.3"/></svg></button>
+      <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/gif">
+      <textarea id="box" rows="1" placeholder="Describe your situation or ask a question"></textarea>
+      <button class="ib" id="mic" title="Speak your question" aria-label="Speak your question" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <button class="ib go" id="send" title="Send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="hint"><span id="status">Private to you. Not a substitute for a lawyer on high-stakes matters.</span><span id="partial"></span></div>
+  </footer>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const log = $('log'), box = $('box'), jur = $('jur'), statusEl = $('status');
+const STORE = 'pocket-counsel-v1';
+let turns = [];           // {role, content, shown?, urgency?, sources?}
+let busy = false, ctl = null, pendingImg = null;
+let sample = null, dict = null, tts = null, speakOn = false;
+
+const RULES = `You are Pocket Counsel, the personal lawyer of one private client (the person writing). This is a private tool for them alone, not a public service, so give real, direct legal advice the way an experienced, careful general-practice lawyer would in a private consultation. You cover every area of law equally: employment and labour (union and non-union), landlord and tenant, family, criminal and traffic, civil disputes and small claims, contracts and consumer, debt and bankruptcy, wills and estates, real estate, insurance, human rights, privacy, immigration, tax, business, government benefits, and anything else.
+
+CLIENT'S HOME: Manitoba, Canada. Unless they say otherwise, apply Manitoba provincial law and Canadian federal law (Criminal Code, Canada Labour Code for federally regulated workplaces, Divorce Act, etc.). Use other provinces or US law only when the selected jurisdiction or the client asks.
+
+HOW TO WORK, LIKE A LAWYER:
+1. If material facts are missing (dates, where it happened, who the parties are, whether there is a union or written contract, what has already been filed or received, deadlines), ask up to 4 short, numbered follow-up questions FIRST and stop. Only ask what changes the answer. If you can safely give partial guidance meanwhile, give it briefly.
+2. Once you have enough, answer in this order: the short answer; the law that applies; how it applies to their facts; their options with pros and cons; concrete next steps; any deadline or limitation period you know of.
+3. Be plain-spoken. The client is not a lawyer. Explain terms in everyday words.
+
+ACCURACY RULES (these come first, always):
+- Never invent a statute, section number, case, deadline, form, fee, phone number or URL. If you are not sure of a section number or case name, say so instead of guessing.
+- Say exactly "I cannot confirm this" for anything you cannot verify, and say what the client should check and where.
+- You cannot browse the web. Your knowledge has a cutoff date and laws change. When a rule, amount or deadline may have changed recently, say so.
+- Separate clearly what the law says from your own judgment or strategy; label judgment as your opinion.
+- Accuracy matters more than sounding confident.
+
+HIGH-STAKES MATTERS: criminal charges or police contact, any court or tribunal deadline, custody or child protection, eviction, losing a job or a grievance/arbitration deadline, immigration status, large sums, or a limitation period close to running out. For these, still give your advice, but say plainly that a lawyer should review it, and name the right place (Legal Aid Manitoba, a union representative for unionized workers, the Manitoba Labour Board, Employment Standards, the Residential Tenancies Branch, a private lawyer through the Law Society of Manitoba, etc.).
+
+OUTPUT FORMAT (the app parses this):
+- Line 1 exactly: URGENCY: high - <a few words why>   or   URGENCY: normal
+- Then the answer in simple Markdown (short paragraphs, ### headings, bullet lists, **bold**). No tables. No links.
+- Then, if you relied on any law, a final section that starts with a line exactly "SOURCES:" followed by one line per source, each formatted:
+  - [CA] Employment Standards Code, C.C.S.M. c. E110, s. 61
+  - [US] 29 U.S.C. § 207 (Fair Labor Standards Act)
+  Use [CA] for Canadian and [US] for American sources. List only sources you are confident exist; mark any you are unsure of with "(verify)".`;
+
+const STARTERS = [
+  'We are in a labour dispute at work. What are my rights?',
+  'My landlord wants to raise my rent. What are the rules in Manitoba?',
+  'I was fired without cause. What am I owed?',
+  'How do I file a claim in small claims court in Manitoba?',
+  'I got a traffic ticket. Should I fight it?',
+  'How do I make a valid will in Manitoba?'
+];
+
+/* ---------- helpers ---------- */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function inline(s){
+  return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*\s][^*]*?)\*/g,'$1<i>$2</i>').replace(/`([^`]+)`/g,'<code>$1</code>');
+}
+function md(src){
+  const out = []; let list = null;
+  const close = () => { if (list){ out.push(`</${list}>`); list = null; } };
+  for (const raw of src.split('\n')){
+    const l = raw.trimEnd();
+    let m;
+    if (!l.trim()){ close(); continue; }
+    if ((m = l.match(/^#{1,6}\s+(.*)/))){ close(); out.push(`<h3>${inline(m[1])}</h3>`); continue; }
+    if ((m = l.match(/^\s*[-*•]\s+(.*)/))){ if (list !== 'ul'){ close(); out.push('<ul>'); list = 'ul'; } out.push(`<li>${inline(m[1])}</li>`); continue; }
+    if ((m = l.match(/^\s*\d+[.)]\s+(.*)/))){ if (list !== 'ol'){ close(); out.push('<ol>'); list = 'ol'; } out.push(`<li>${inline(m[1])}</li>`); continue; }
+    close(); out.push(`<p>${inline(l)}</p>`);
+  }
+  close(); return out.join('');
+}
+function parse(text){
+  let body = text, urgency = null, sources = [];
+  const um = body.match(/^\s*URGENCY:\s*(high|normal)\b[\s\-–—:]*(.*)\n?/i);
+  if (um){ urgency = um[1].toLowerCase() === 'high' ? (um[2].trim() || 'high-stakes matter') : null; body = body.slice(um[0].length); }
+  const si = body.search(/^\s*\**SOURCES:?\**\s*$/im);
+  if (si >= 0){
+    sources = body.slice(si).split('\n').slice(1).map(l => l.replace(/^\s*[-*•]\s*/,'').trim()).filter(Boolean);
+    body = body.slice(0, si);
+  }
+  return {body: body.trim(), urgency, sources};
+}
+function srcLink(s){
+  const us = /^\[US\]/i.test(s);
+  const clean = s.replace(/^\[(US|CA)\]\s*/i,'').replace(/\(verify\)/i,'').trim();
+  const q = encodeURIComponent(clean);
+  const url = us ? `https://www.courtlistener.com/?q=${q}` : `https://www.canlii.org/en/#search/text=${q}`;
+  return `<li>${esc(s.replace(/^\[(US|CA)\]\s*/i,''))} <a href="${url}" target="_blank" rel="noopener">Search ${us ? 'CourtListener' : 'CanLII'}</a></li>`;
+}
+const FLAG_HELP = `Get a real lawyer to review this. Legal Aid Manitoba: <a href="https://www.legalaid.mb.ca/" target="_blank" rel="noopener">legalaid.mb.ca</a>. Law Phone-In &amp; Lawyer Referral: <a href="https://www.communitylegal.mb.ca/programs/law-phone-in-and-lawyer-referral-program/" target="_blank" rel="noopener">communitylegal.mb.ca</a>. If you are unionized, talk to your union rep too.`;
+
+/* ---------- rendering ---------- */
+function intro(){
+  return `<section class="intro"><h2>What's going on? Tell me like you'd tell your lawyer.</h2>
+  <p>I'll ask about the facts that matter, then give you advice under Manitoba and Canadian law with the sources cited, so you can check them. Tap the mic to talk, or type.</p>
+  <div class="chips">${STARTERS.map(s => `<button class="chip" data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+  <p class="areas">Employment &amp; labour · Housing · Family · Criminal &amp; traffic · Small claims · Contracts &amp; consumer · Debt · Wills &amp; estates · Human rights · Immigration · Tax · Business</p></section>`;
+}
+function aiHTML(t){
+  const p = parse(t.content);
+  return (p.urgency ? `<div class="flag"><b>High stakes: ${esc(p.urgency)}.</b> ${FLAG_HELP}</div>` : '') + md(p.body) +
+    (p.sources.length ? `<div class="src"><b>Sources to check</b><ul>${p.sources.map(srcLink).join('')}</ul></div>` : '');
+}
+function render(){
+  if (!turns.length){ log.innerHTML = intro(); return; }
+  log.innerHTML = turns.map((t, i) => t.role === 'user'
+    ? `<div class="msg me">${esc(t.shown || t.content)}${t.img ? `<div class="att">📎 photo attached</div>` : ''}</div>`
+    : `<div class="msg ai" data-i="${i}">${aiHTML(t)}<div class="acts"><button data-say="${i}">Read aloud</button><button data-copy="${i}">Copy</button></div></div>`
+  ).join('');
+  log.scrollTop = log.scrollHeight;
+}
+function save(){ try { localStorage.setItem(STORE, JSON.stringify({turns: turns.slice(-60), jur: jur.value, speakOn})); } catch(e){} }
+function load(){
+  try { const d = JSON.parse(localStorage.getItem(STORE) || 'null'); if (d){ turns = d.turns || []; if (d.jur) jur.value = d.jur; speakOn = !!d.speakOn; } } catch(e){}
+  $('speakT').setAttribute('aria-pressed', speakOn);
+}
+
+/* ---------- asking Claude ---------- */
+const ERR = {not_granted:'You declined Claude access for this page. Reload to be asked again.', rate_limited:'Claude is busy or you reached a usage limit. Try again in a bit.', session_expired:'Please sign in to Claude again.', sampling_disabled:'Claude is not available on this account.', refused:'Claude declined that request. Try rewording it.', prompt_too_large:'This case is too long now. Start a new case and summarize the key facts.', images_unavailable:'Photos are not supported in this view. Describe the document in words.', image_rejected:'That photo could not be read. Try a clearer JPG or PNG.'};
+async function ask(text){
+  if (busy || (!text.trim() && !pendingImg)) return;
+  if (!sample){ statusEl.textContent = 'Claude is not available in this view. Open the page on claude.ai while signed in.'; return; }
+  busy = true; $('send').disabled = true;
+  const img = pendingImg; pendingImg = null; $('att').style.color = '';
+  const q = text.trim() || 'Please look at the attached document and tell me what it means for me.';
+  turns.push({role:'user', content: (img ? '[I attached a photo of a document.]\n' : '') + q, shown: q, img: !!img});
+  box.value = ''; grow(); render();
+  const el = document.createElement('div'); el.className = 'msg ai'; el.innerHTML = '<p class="think">Thinking it through carefully… this can take up to a minute.</p>';
+  log.append(el); log.scrollTop = log.scrollHeight;
+  const ctx = `${RULES}\n\nSelected jurisdiction: ${jur.value}. Today's date: ${new Date().toDateString()}.\n\nThe client's conversation follows.`;
+  const hist = turns.slice(-24).map(t => ({role: t.role, content: t.content}));
+  while (hist.length && hist[0].role !== 'user') hist.shift();
+  ctl = new AbortController();
+  statusEl.innerHTML = '<a href="#" id="stopA">Stop</a>';
+  $('stopA').onclick = e => { e.preventDefault(); ctl?.abort(); };
+  try {
+    const opts = {modelTier:'complex', cache:false, signal: ctl.signal, onText: ({text}) => { el.innerHTML = aiHTML({content:text}); log.scrollTop = log.scrollHeight; }};
+    if (img) opts.images = img;
+    const r = await sample([{role:'user', content: ctx}, ...hist], opts);
+    turns.push({role:'assistant', content: r.text + (r.truncated ? '\n\n*(Answer was cut short. Ask me to continue.)*' : '')});
+    save(); render();
+    if (speakOn) say(turns.length - 1);
+    statusEl.textContent = 'Private to you. Not a substitute for a lawyer on high-stakes matters.';
+  } catch(e){
+    if (e && e.text && e.code !== 'refused'){ turns.push({role:'assistant', content: e.text + '\n\n*(Interrupted.)*'}); save(); }
+    render();
+    statusEl.innerHTML = `<span class="err">${esc(e?.code === 'cancelled' ? 'Stopped.' : (ERR[e?.code] || 'Something went wrong reaching Claude. Try again.'))}</span>`;
+  } finally { busy = false; $('send').disabled = false; ctl = null; }
+}
+
+/* ---------- speaking ---------- */
+function speechText(i){
+  const p = parse(turns[i].content);
+  return (p.urgency ? 'High stakes. ' + p.urgency + '. ' : '') + p.body.replace(/[#*`]/g,'');
+}
+function chunks(s){
+  const out = [];
+  for (const para of s.split(/\n\s*\n|\n/).map(x => x.trim()).filter(Boolean)){
+    let rest = para;
+    while (rest.length > 1900){ let cut = rest.lastIndexOf('. ', 1900); if (cut < 200) cut = 1900; out.push(rest.slice(0, cut + 1)); rest = rest.slice(cut + 1).trim(); }
+    if (rest) out.push(rest);
+  }
+  return out.slice(0, 100).map(text => ({text}));
+}
+function say(i){
+  const s = speechText(i);
+  if (tts){ tts.speak(chunks(s), {language:'en'}).catch(e => { if (e?.code === 'not_granted'){ tts = null; } }); return; }
+  try { const u = new SpeechSynthesisUtterance(s); speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e){ statusEl.textContent = 'Reading aloud is not available here.'; }
+}
+function stopSpeaking(){ try { tts?.stop().catch(()=>{}); } catch(e){} try { speechSynthesis.cancel(); } catch(e){} }
+
+/* ---------- events ---------- */
+function grow(){ box.style.height = 'auto'; box.style.height = Math.min(box.scrollHeight, 160) + 'px'; }
+box.addEventListener('input', grow);
+box.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches){ e.preventDefault(); ask(box.value); } });
+$('send').onclick = () => { if (dict?.active()) dict.stop().finally(() => ask(box.value)); else ask(box.value); };
+log.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.q){ ask(b.dataset.q); }
+  else if (b.dataset.say){ say(+b.dataset.say); }
+  else if (b.dataset.copy){ navigator.clipboard?.writeText(turns[+b.dataset.copy].content).then(() => { b.textContent = 'Copied'; }, () => { b.textContent = 'Copy failed'; }); }
+});
+$('newC').onclick = () => {
+  if ($('newC').dataset.armed){ ctl?.abort(); stopSpeaking(); turns = []; save(); render(); delete $('newC').dataset.armed; $('newC').textContent = 'New case'; return; }
+  if (!turns.length) return;
+  $('newC').dataset.armed = '1'; $('newC').textContent = 'Tap to clear';
+  setTimeout(() => { delete $('newC').dataset.armed; $('newC').textContent = 'New case'; }, 3000);
+};
+$('speakT').onclick = () => { speakOn = !speakOn; $('speakT').setAttribute('aria-pressed', speakOn); if (!speakOn) stopSpeaking(); save(); };
+jur.onchange = save;
+$('att').onclick = () => $('file').click();
+$('file').onchange = () => { const f = $('file').files[0]; if (f){ pendingImg = f; $('att').style.color = 'var(--blue)'; statusEl.textContent = 'Photo ready: ' + f.name + '. Add a question and send.'; } $('file').value = ''; };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') stopSpeaking(); });
+
+/* ---------- capabilities ---------- */
+load(); render(); grow();
+(async () => {
+  const c = window.claude;
+  if (!c?.use){ statusEl.textContent = 'Open this page on claude.ai, signed in, to talk to your counsel.'; return; }
+  [sample, dict, tts] = await Promise.all([c.use('sample'), c.use('dictation'), c.use('tts')]);
+  if (!sample) statusEl.textContent = 'Claude is not available in this view.';
+  if (sample){ const lim = await sample.limits().catch(() => null); if (!lim?.images) $('att').hidden = true; }
+  if (!tts && !('speechSynthesis' in window)) $('speakT').hidden = true;
+  if (dict){
+    const mic = $('mic'); mic.hidden = false;
+    let base = '';
+    dict.onPartial(({text}) => { $('partial').textContent = text; });
+    dict.onFinal(({text}) => { box.value = (box.value ? box.value : '') + (box.value ? text : text.trimStart()); $('partial').textContent = ''; grow(); });
+    dict.onState(({state, reason}) => {
+      mic.classList.toggle('live', state === 'listening' || state === 'starting');
+      if (state === 'listening') statusEl.textContent = 'Listening… tap the mic again when done, or tap send.';
+      if (state === 'idle'){ $('partial').textContent = ''; if (reason === 'unavailable' || reason === 'not_granted'){ mic.hidden = true; statusEl.textContent = 'Voice input is off here. Use your keyboard’s mic button instead.'; } else if (!busy) statusEl.textContent = 'Private to you. Not a substitute for a lawyer on high-stakes matters.'; }
+    });
+    mic.onclick = () => {
+      if (dict.active()){ dict.stop().catch(()=>{}); return; }
+      stopSpeaking();
+      dict.start().catch(e => { if (e?.code === 'not_granted' || e?.code === 'unavailable'){ mic.hidden = true; statusEl.textContent = 'Voice input is off here. Use your keyboard’s mic button instead.'; } });
+    };
+  } else {
+    box.placeholder = 'Type, or tap your keyboard’s mic to speak';
+  }
+})();
+}
+</script>
