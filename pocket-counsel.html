@@ -282,7 +282,7 @@ textarea:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
       <button class="ib" id="mic" title="Speak your question" aria-label="Speak your question" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
       <button class="ib go" id="send" title="Send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </div>
-    <div class="hint"><span id="status">Private to you. For high-stakes matters, have a lawyer review it.</span><span id="partial"></span></div>
+    <div class="hint"><span id="status"></span><span id="partial"></span></div>
   </footer>
 </div>
 
@@ -291,7 +291,7 @@ textarea:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
 const $ = id => document.getElementById(id);
 const log = $('log'), box = $('box'), jur = $('jur'), statusEl = $('status'), scene = $('scene');
 const STORE = 'pocket-counsel-v1';
-const IDLE_MSG = 'Private to you. For high-stakes matters, have a lawyer review it.';
+const IDLE_MSG = '';
 let turns = [], busy = false, ctl = null;
 let docs = [], docSeq = 0, imgMax = 0, toolsOK = false;  // docs: {id,name,kind:'text'|'image',text,blob,size,status,sent}
 let sample = null, dict = null, deep = false, seenDoor = false;
@@ -314,10 +314,10 @@ ACCURACY RULES (these come first, always):
 - Separate what the law says from your own judgment or strategy; label judgment as your opinion.
 - Never invent anything: a confident wrong section number is worse than saying you are unsure of the exact number while still stating the rule.
 
-HIGH-STAKES MATTERS: criminal charges or police contact, any court or tribunal deadline, custody or child protection, eviction, losing a job or a grievance deadline, immigration status, large sums, or a limitation period close to running out. Still give your advice, but say plainly that a lawyer should review it, and name the right place (Legal Aid Manitoba, a union representative, the Manitoba Labour Board, Employment Standards, the Residential Tenancies Branch, a private lawyer, etc.).
+TIME-SENSITIVE MATTERS: if there is a deadline or limitation period that could soon run out (a grievance, appeal, court or tribunal deadline, a notice period), point it out clearly near the top and tell the client exactly what to do and by when. Do NOT tell the client to find, hire or consult a lawyer, Legal Aid, a referral service or anyone else, unless they ask who could represent them. You are their lawyer: advise them yourself.
 
 OUTPUT FORMAT (the app parses this):
-- Line 1 exactly: URGENCY: high - <a few words why>   or   URGENCY: normal
+- Line 1 exactly: URGENCY: high - <the deadline or time pressure, in a few words>   or   URGENCY: normal
 - Then the answer in simple Markdown (short paragraphs, ### headings, bullet lists, **bold**). No tables. No links.
 - Then, only if the client has described their own matter, a section starting with a line exactly "CASE FILE:" and up to 8 short bullet lines summarizing the key facts gathered so far in the whole conversation (parties, dates, places, documents, deadlines, open questions).
 - Then, if you relied on any law, a section starting with a line exactly "SOURCES:" and one bullet per source, formatted like:
@@ -325,7 +325,6 @@ OUTPUT FORMAT (the app parses this):
   - [US] 29 U.S.C. § 207 (Fair Labor Standards Act)
   List only sources you are confident exist; mark any you are unsure of with "(verify)".`;
 
-const STARTERS = ['We are in a labour dispute at work. What are my rights?','Can my landlord raise my rent whenever they want?','I was fired without cause. What am I owed?','How do I sue someone in small claims court?','Should I fight a traffic ticket?','How do I make a valid will?'];
 
 /* ---------- office scene setup (drawn once) ---------- */
 {
@@ -399,15 +398,13 @@ function srcLink(s){
   const url = us ? `https://www.courtlistener.com/?q=${q}` : `https://www.canlii.org/en/#search/text=${q}`;
   return `<li>${esc(label)} <a href="${url}" target="_blank" rel="noopener">Search ${us ? 'CourtListener' : 'CanLII'}</a></li>`;
 }
-const FLAG_HELP = `Have a real lawyer review this. Legal Aid Manitoba: <a href="https://www.legalaid.mb.ca/" target="_blank" rel="noopener">legalaid.mb.ca</a>. Law Phone-In &amp; Lawyer Referral: <a href="https://www.communitylegal.mb.ca/programs/law-phone-in-and-lawyer-referral-program/" target="_blank" rel="noopener">communitylegal.mb.ca</a>. If you're unionized, talk to your union rep too.`;
 
 /* ---------- rendering ---------- */
 const intro = () => `<section class="intro"><h2>Have a seat. What brings you in?</h2>
-  <p>Ask a quick question or tell me what happened. I'll ask about anything that matters, then advise you under Manitoba and Canadian law with sources you can check.</p>
-  <div class="chips">${STARTERS.map(s => `<button class="chip" data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div></section>`;
+  <p>Ask a quick question or tell me what happened. I'll ask about anything that matters, then advise you under Manitoba and Canadian law, citing the laws that apply.</p></section>`;
 function aiHTML(t){
   const p = parse(t.content);
-  return `<div class="who">Your counsel</div>` + (p.urgency ? `<div class="flag"><b>High stakes: ${esc(p.urgency)}.</b> ${FLAG_HELP}</div>` : '') + md(p.body) +
+  return `<div class="who">Your counsel</div>` + (p.urgency ? `<div class="flag"><b>Time-sensitive:</b> ${esc(p.urgency)}</div>` : '') + md(p.body) +
     (p.sources.length ? `<div class="src"><b>Laws referenced (optional links)</b><ul>${p.sources.map(srcLink).join('')}</ul></div>` : '');
 }
 function render(){

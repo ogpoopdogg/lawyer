@@ -31,7 +31,7 @@ The full instructions are the `RULES` constant in `pocket-counsel.html`. In shor
 - Act like a careful general-practice lawyer and cover every area of law equally.
 - Ask up to 4 follow-up questions about missing facts before advising.
 - Never invent statutes, cases, deadlines or URLs. Say "I cannot confirm this" when something can't be verified.
-- Flag high-stakes matters and point to Legal Aid Manitoba, a union rep, the right tribunal, or a lawyer.
+- Flag time-sensitive deadlines, but never tell the client to go find a lawyer unless asked.
 - Never send the client off to look up the law: state the rule, act and section itself. Only ask about the client's own facts.
 - End each answer with the laws it relied on, as optional CanLII (Canada) or CourtListener (US) search links.
 
