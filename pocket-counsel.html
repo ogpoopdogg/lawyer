@@ -1,5 +1,14 @@
+<meta charset="utf-8">
 <title>Pocket Counsel</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#2e1c10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Counsel">
+<link rel="manifest" href="pocket-counsel.webmanifest">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -81,10 +90,48 @@ select{font-size:14px;padding:7px 8px;border:1px solid var(--line);border-radius
 @keyframes knock{30%{transform:translateX(3px)}60%{transform:translateX(-2px)}}
 @media(prefers-reduced-motion:reduce){#door .slab{transition:opacity .3s}#door.open .slab{transform:none;opacity:0}}
 /* main */
-.app{grid-template-rows:auto clamp(150px,26svh,260px) minmax(0,1fr);grid-template-areas:"head" "scene" "main"}
-@media(max-height:680px){.app{grid-template-rows:auto clamp(110px,20svh,180px) minmax(0,1fr)}}
-@media(min-width:900px){.app{grid-template-columns:minmax(0,1.1fr) minmax(380px,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"scene head" "scene main"}}
-main{grid-area:main;overflow-y:auto;min-height:0;padding-block:16px calc(18px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}
+/* phone first: header, office band, workspace that scrolls, AI buttons docked at the bottom */
+.app{grid-template-rows:auto clamp(120px,22svh,210px) minmax(0,1fr);grid-template-areas:"head" "scene" "main"}
+@media(max-height:680px){.app{grid-template-rows:auto clamp(90px,16svh,150px) minmax(0,1fr)}}
+.app.typing{grid-template-rows:auto 0 minmax(0,1fr)}
+header{flex-wrap:wrap;row-gap:8px}
+header h1{white-space:nowrap;flex:1 0 auto}
+header::after{content:"";order:2;flex-basis:100%}
+#outB{order:1}
+#jur{order:3;flex:1 1 0;min-width:0;max-width:none}
+#instB,#newC{order:4}
+@media(min-width:900px){header{flex-wrap:nowrap}header::after{display:none}#jur{flex:0 1 auto}}
+main{grid-area:main;overflow-y:auto;min-height:0;padding-top:14px;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column}
+.side{margin-top:4px}
+.dock{position:sticky;bottom:0;z-index:4;margin-top:auto;background:var(--bg);border-top:1px solid var(--line);margin-left:calc(-1*max(4vw,16px,env(safe-area-inset-left,0px)));margin-right:calc(-1*max(4vw,16px,env(safe-area-inset-right,0px)));padding:10px max(4vw,16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(4vw,16px,env(safe-area-inset-left,0px))}
+.dock .go3{margin-top:0}
+.dock .msg{margin:0 0 6px;min-height:0}
+.dock .msg:empty{display:none}
+.ask{padding-bottom:6px}
+.side{padding-bottom:14px}
+#installHelp{margin:0 0 10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--soft);font-size:14px}
+.tbtn.inst{border-color:var(--brass)}
+/* desktop: the office on the left, a roomy workspace on the right */
+@media(min-width:900px){
+.app,.app.typing{grid-template-columns:minmax(0,.9fr) minmax(460px,1.1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"scene head" "scene main"}
+main{padding-top:22px}
+main h2{font-size:32px}
+#box{min-height:220px}
+.go3 a{min-height:72px;font-size:17px}
+}
+@media(min-width:1180px){
+.app,.app.typing{grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr)}
+main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"ask side" "dock side";column-gap:28px;align-content:start;padding-bottom:24px}
+.ask{grid-area:ask}
+.side{grid-area:side;margin-top:0;display:flex;flex-direction:column;gap:12px;min-height:0}
+.side details.facts{margin-top:0}
+.dock{grid-area:dock;position:static;margin:0;padding:6px 0 0;border:0;align-self:start}
+.dock .msg{min-height:20px}
+.dock .msg:empty{display:block}
+#box{min-height:min(42svh,380px)}
+#prevText{min-height:min(52svh,520px)}
+details.prev{margin-top:0}
+}
 main h2{font:600 26px/1.08 Fraunces,Georgia,serif;letter-spacing:-.02em;margin:0 0 4px}
 .lede{margin:0 0 12px;color:var(--mut);font-size:15px}
 .qwrap{position:relative}
@@ -123,8 +170,43 @@ textarea:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
 .trayinfo{align-self:center;font-size:12px;color:var(--mut);padding:0 4px}
 .dropping main{outline:2px dashed var(--acc);outline-offset:-6px}
 @media(max-width:600px){h1{font-size:21px}main h2{font-size:22px}.tbtn{padding:6px 8px;font-size:13px}.go3 a{font-size:15px}}
+#gate{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:24px max(5vw,16px);background:linear-gradient(90deg,#4a2e1b,#5e3b23 40%,#4a2e1b);overflow:auto}
+#gate form{width:min(100%,380px);background:var(--bg);color:var(--ink);border-radius:18px;padding:24px 22px;box-shadow:0 20px 50px rgba(0,0,0,.45);border:6px solid #3a2314}
+#gate h2{font:600 28px/1.08 Fraunces,Georgia,serif;letter-spacing:-.02em;margin:0 0 6px}
+#gate p{margin:0 0 14px;color:var(--mut);font-size:14px}
+#gate label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+#gate input{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:inherit}
+#gate input:focus{outline:2px solid var(--acc);outline-offset:1px}
+#gate .gbtn{width:100%;margin-top:16px;min-height:48px;border:0;border-radius:12px;background:var(--acc);color:var(--accInk);font:inherit;font-weight:600;font-size:16px;cursor:pointer}
+#gate .gbtn.alt{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+#gate .gbtn:disabled{opacity:.6}
+#gMsg{color:var(--red);font-size:14px;margin:10px 0 0;min-height:1em}
+html.gated #door{display:none!important}
+.gplate{display:inline-block;background:linear-gradient(#f1d58a,#c9a04a 50%,#8f6a22);color:#3a2a10;font:600 13px/1 Fraunces,Georgia,serif;padding:6px 12px;border-radius:3px;margin-bottom:12px}
 </style>
 
+<div id="gate" hidden>
+  <form id="gForm" novalidate>
+    <span class="gplate">PoopDogg</span>
+    <h2 id="gTitle">Pocket Counsel sign in</h2>
+    <p id="gSub">For E&amp;C staff. Use the same sign-in as the time clock and the other staff tools.</p>
+    <div id="gFields">
+      <label for="gEmail">Email</label>
+      <input id="gEmail" name="email" type="email" autocomplete="username" autocapitalize="off" spellcheck="false">
+      <label for="gPass">Password</label>
+      <input id="gPass" name="password" type="password" autocomplete="current-password">
+      <button class="gbtn" id="gBtn" type="submit">Sign in</button>
+    </div>
+    <button class="gbtn alt" id="gSwitch" type="button" hidden>Sign in with a different account</button>
+    <p id="gMsg" role="alert"></p>
+  </form>
+</div>
+<script>
+/* The page stays behind the sign-in until the check below lets you in. Inside the private claude.ai Artifact there is no
+   E&C sign-in to reach, so it opens straight away there (only the owner can open that link). */
+window.PC_ARTIFACT = !!window.claude || /(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname);
+if (!window.PC_ARTIFACT){ document.getElementById('gate').hidden = false; document.documentElement.classList.add('gated'); }
+</script>
 <div id="door" hidden>
   <div class="slab"><div class="glass"><b>Pocket Counsel</b><span>Barristers &amp; Solicitors · Manitoba</span></div><div class="knob"></div><div class="tap">Tap to knock and come in</div></div>
 </div>
@@ -139,7 +221,9 @@ textarea:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
       <option value="the United States (federal law)">US federal</option>
       <option value="a US state (named in my question)">US state</option>
     </select>
+    <button class="tbtn inst" id="instB" type="button" hidden>Install</button>
     <button class="tbtn" id="newC">New case</button>
+    <button class="tbtn" id="outB" type="button" hidden>Sign out</button>
   </header>
 
   <div id="scene" class="idle" aria-label="Your lawyer's office">
@@ -246,32 +330,39 @@ textarea:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
 
 
   <main class="pad">
-    <h2>What's the legal problem?</h2>
-    <p class="lede">Type it in plain words. Pick an AI below: I turn it into a full lawyer brief, copy it, and open that AI. Then paste.</p>
-    <div class="qwrap">
-      <textarea id="box" placeholder="Ask anything, or describe what happened"></textarea>
-      <button class="ib" id="mic" type="button" title="Speak" aria-label="Speak your question" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <section class="ask">
+      <div id="installHelp" hidden></div>
+      <h2>What's the legal problem?</h2>
+      <p class="lede">Type it in plain words, then pick an AI. I turn it into a full lawyer brief, copy it, and open that AI. You paste.</p>
+      <div class="qwrap">
+        <textarea id="box" placeholder="Ask anything, or describe what happened"></textarea>
+        <button class="ib" id="mic" type="button" title="Speak" aria-label="Speak your question" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      </div>
+      <div class="tools">
+        <button class="lbtn" id="pickFiles" type="button">Attach files</button>
+        <button class="lbtn" id="pickFolder" type="button">Attach a folder</button>
+        <input type="file" id="file" multiple accept=".pdf,.docx,.txt,.md,.csv,.json,.html,.htm,.eml,.xml,.rtf,.log,image/*">
+        <input type="file" id="folder" multiple webkitdirectory>
+      </div>
+      <div id="tray" hidden></div>
+    </section>
+    <section class="side">
+      <details class="facts" id="factsBox"><summary>Case file (sent every time)</summary>
+        <p>Facts that stay the same for your matter: who, where, dates, union or not, what's been filed. Saved on this device.</p>
+        <textarea id="facts" placeholder="e.g. Unionized at ___ since 2019. Grievance filed Nov 20, 2026. Employer: ___."></textarea>
+      </details>
+      <details class="prev" id="prev"><summary>See what gets sent <span id="count"></span></summary>
+        <textarea id="prevText" readonly></textarea>
+      </details>
+    </section>
+    <div class="dock">
+      <div class="msg" id="msg" role="status"></div>
+      <div class="go3" id="go3">
+        <a href="https://gemini.google.com/app" target="_blank" rel="noopener" data-ai="Gemini">Gemini<small>copy + open</small></a>
+        <a href="https://claude.ai/new" target="_blank" rel="noopener" data-ai="Claude">Claude<small>copy + open</small></a>
+        <a href="https://chatgpt.com/" target="_blank" rel="noopener" data-ai="ChatGPT">ChatGPT<small>copy + open</small></a>
+      </div>
     </div>
-    <div class="tools">
-      <button class="lbtn" id="pickFiles" type="button">Attach files</button>
-      <button class="lbtn" id="pickFolder" type="button">Attach a folder</button>
-      <input type="file" id="file" multiple accept=".pdf,.docx,.txt,.md,.csv,.json,.html,.htm,.eml,.xml,.rtf,.log,image/*">
-      <input type="file" id="folder" multiple webkitdirectory>
-    </div>
-    <div id="tray" hidden></div>
-    <details class="facts" id="factsBox"><summary>Case file (sent every time)</summary>
-      <p>Facts that stay the same for your matter: who, where, dates, union or not, what's been filed. Saved on this device.</p>
-      <textarea id="facts" placeholder="e.g. Unionized at ___ since 2019. Grievance filed Nov 20, 2026. Employer: ___."></textarea>
-    </details>
-    <div class="go3" id="go3">
-      <a href="https://gemini.google.com/app" target="_blank" rel="noopener" data-ai="Gemini">Gemini<small>copy + open</small></a>
-      <a href="https://claude.ai/new" target="_blank" rel="noopener" data-ai="Claude">Claude<small>copy + open</small></a>
-      <a href="https://chatgpt.com/" target="_blank" rel="noopener" data-ai="ChatGPT">ChatGPT<small>copy + open</small></a>
-    </div>
-    <div class="msg" id="msg" role="status"></div>
-    <details class="prev" id="prev"><summary>See what gets sent <span id="count"></span></summary>
-      <textarea id="prevText" readonly></textarea>
-    </details>
   </main>
 </div>
 
@@ -504,6 +595,99 @@ if (!seenDoorInit()){
 }
 function seenDoorInit(){ load(); return seenDoor; }
 
+
+/* ---------- phone vs desktop ---------- */
+const wide = matchMedia('(min-width:1180px)'), phone = matchMedia('(max-width:899px)');
+const fitLayout = () => { if (wide.matches){ $('factsBox').open = true; $('prev').open = true; refresh(); } };
+wide.addEventListener?.('change', fitLayout); fitLayout();
+// on a phone the office folds away while you type, so the keyboard leaves room for the text
+for (const el of [box, $('facts')]){
+  el.addEventListener('focus', () => { if (phone.matches) app.classList.add('typing'); });
+  el.addEventListener('blur', () => setTimeout(() => { if (!document.activeElement?.matches('textarea')) app.classList.remove('typing'); }, 120));
+}
+
+/* ---------- install as an app ---------- */
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const inArtifact = !!window.claude || location.hostname.endsWith('claude.ai') || location.hostname.endsWith('claudeusercontent.com');
+let installPrompt = null;
+if (!inArtifact && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if (!inArtifact && !standalone() && isIOS) $('instB').hidden = false;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; if (!standalone()) $('instB').hidden = false; });
+window.addEventListener('appinstalled', () => { installPrompt = null; $('instB').hidden = true; $('installHelp').hidden = true; });
+$('instB').onclick = async () => {
+  if (installPrompt){ const p = installPrompt; installPrompt = null; p.prompt(); const c = await p.userChoice.catch(() => null); if (c?.outcome === 'accepted') $('instB').hidden = true; return; }
+  const h = $('installHelp');
+  h.textContent = isIOS ? 'To install on iPhone or iPad: open this page in Safari, tap the Share button, then "Add to Home Screen".' : 'To install: open your browser menu (⋮) and choose "Install app" or "Add to Home screen".';
+  h.hidden = !h.hidden; document.querySelector("main").scrollTop = 0;
+};
 loadDocs(); renderTray();
+}
+</script>
+
+<script type="module">
+// E&C sign-in: the same Firebase project and accounts as the time clock and Garage. The time clock's shared code
+// (../timeclock/tc-core.js, served next to this page on app.eandccourier.ca) sets up Firebase, so all the staff tools agree
+// and anyone already signed in to one of them is signed in here too.
+// Who gets in: the time clock admins, accounts marked staff (staff/{uid}), and time clock employees who aren't removed.
+if (!window.PC_ARTIFACT){
+  const $ = id => document.getElementById(id);
+  const OK_STORE = 'pocket-counsel-ok';   // email last let in on this device, so it opens with no signal
+  const show = (title, sub, fields, sw) => { $('gate').hidden = false; document.documentElement.classList.add('gated'); $('gTitle').textContent = title; $('gSub').textContent = sub; $('gFields').hidden = !fields; $('gSwitch').hidden = !sw; };
+  const letIn = email => { try { localStorage.setItem(OK_STORE, email); } catch(e){} $('gate').hidden = true; document.documentElement.classList.remove('gated'); $('outB').hidden = false; };
+  let core, fa, fd;
+  try {
+    core = await import('../timeclock/tc-core.js');
+    const SDK = typeof core.FIREBASE_SDK === 'string' && /^https:\/\/www\.gstatic\.com\/firebasejs\/[\d.]+\/$/.test(core.FIREBASE_SDK) ? core.FIREBASE_SDK : 'https://www.gstatic.com/firebasejs/12.19.0/';
+    [fa, fd] = await Promise.all([import(SDK + 'firebase-auth.js'), import(SDK + 'firebase-database.js')]);
+  } catch(e){
+    show('Couldn’t load the sign-in', 'Check your connection and reload the page.', false, false);
+    throw e;
+  }
+  const { auth, db, P, isAdminEmail, emailKey, AUTH_MESSAGES } = core;
+  const noop = () => {};
+  const reportFailed = typeof core.reportFailedSignIn === 'function' ? core.reportFailedSignIn : noop;
+  const reportRefused = typeof core.reportRefusedSignIn === 'function' ? core.reportRefusedSignIn : noop;
+  const reportSignedIn = typeof core.reportSignedIn === 'function' ? core.reportSignedIn : noop;
+  const { onAuthStateChanged, signInWithEmailAndPassword, signOut } = fa;
+  const { ref, get } = fd;
+  $('gForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = $('gEmail').value.trim(), pass = $('gPass').value;
+    if (!email || !pass){ $('gMsg').textContent = 'Enter your email and password.'; return; }
+    $('gMsg').textContent = ''; $('gBtn').disabled = true; $('gBtn').textContent = 'Signing in…';
+    try { await signInWithEmailAndPassword(auth, email, pass); }
+    catch(err){ reportFailed(email, err, 'lawyer'); $('gMsg').textContent = AUTH_MESSAGES?.[err?.code] || 'Sign-in failed. Please try again.'; $('gPass').value = ''; }
+    $('gBtn').disabled = false; $('gBtn').textContent = 'Sign in';
+  });
+  const leave = () => { try { localStorage.removeItem(OK_STORE); } catch(e){} signOut(auth); };
+  $('gSwitch').onclick = leave; $('outB').onclick = leave;
+  async function allowed(u){
+    if (isAdminEmail(u.email)) return true;
+    const tries = [get(ref(db, 'staff/' + u.uid)).then(s => s.val() === true)];
+    if (u.email) tries.push(get(ref(db, (P?.employees || 'timeclock/employees') + '/' + emailKey(u.email))).then(s => { const v = s.val(); return !!v && v.removed !== true && v.active !== false; }));
+    const res = await Promise.allSettled(tries);
+    if (res.some(r => r.status === 'fulfilled' && r.value)) return true;
+    if (res.every(r => r.status === 'rejected' && !/permission/i.test(String(r.reason?.code) + ' ' + r.reason?.message))) throw res[0].reason;   // no signal, not a refusal
+    return false;
+  }
+  onAuthStateChanged(auth, async u => {
+    $('outB').hidden = true;
+    if (!u){ $('gMsg').textContent = ''; show('Pocket Counsel sign in', 'For E&C staff. Use the same sign-in as the time clock and the other staff tools.', true, false); return; }
+    show('Signing in…', '', false, false);
+    const asked = u;
+    try {
+      const ok = await allowed(u);
+      if (auth.currentUser !== asked) return;
+      if (ok){ letIn(u.email); reportSignedIn(u, 'lawyer'); return; }
+      reportRefused(u, 'Not staff or employee', 'lawyer');
+      show('Staff only', 'You’re signed in as ' + u.email + '. Only E&C staff and employees can open Pocket Counsel. Ask an admin if you should have access.', false, true);
+    } catch(err){
+      if (auth.currentUser !== asked) return;
+      let last = ''; try { last = localStorage.getItem(OK_STORE) || ''; } catch(e){}
+      if (last && last === u.email){ letIn(u.email); return; }   // let in here before; no signal now
+      show('Couldn’t check your account', 'Check your connection and try again.', false, true);
+    }
+  });
 }
 </script>

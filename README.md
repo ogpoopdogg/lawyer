@@ -17,6 +17,21 @@ A law-office door on the first visit (one tap opens it), then an illustrated off
 
 Everything stays on the device (localStorage) until you paste it somewhere.
 
+## Phone and computer layouts
+
+- **Phone:** the title and Sign out on one line, the province picker and New case under it, a short office band, then the workspace. The three AI buttons stay docked at the bottom of the screen, and the office folds away while you type so the keyboard leaves room.
+- **Computer:** the office fills the left side. On a wide screen the right side has two columns: the question, attachments and AI buttons on the left, and the case file and the live brief (what gets sent) open on the right.
+
+## Sign-in
+
+Pocket Counsel is behind the same E&C sign-in as the time clock and Garage. It loads the time clock's shared code (`../timeclock/tc-core.js`, served next to this page) for the Firebase project and accounts, so anyone already signed in to another staff tool is signed in here too. It lets in the time clock admins, accounts marked staff (`staff/{uid}` true), and time clock employees who aren't removed (`timeclock/employees/{ek}`). Other accounts see "Staff only". Failed and refused sign-ins go to the E&C security log as app `lawyer`. With no signal, someone let in before on that device gets in.
+
+The sign-in hides the app. It isn't a lock on the code, which is public in this repository, and nothing typed into Pocket Counsel is stored on a server. Inside the private claude.ai Artifact there's no E&C sign-in to reach, so it opens straight away there.
+
+## Install as an app
+
+`pocket-counsel.webmanifest`, the icons (`icon.svg`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, `favicon-32.png`) and `sw.js` make it installable. An **Install** button shows when the browser offers it (Chrome, Edge, Android), and on iPhone or iPad it explains Share, then Add to Home Screen. The service worker keeps a copy on the device so it opens with no signal, and fetches the newest version in the background.
+
 ## The lawyer brief
 
 Built by `brief()` in `pocket-counsel.html`. It tells the AI to act as your own senior lawyer in a private consultation and:
