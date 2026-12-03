@@ -2,7 +2,7 @@
 // - Its own files open from the copy saved on the device, at once; the newest copy is downloaded in the
 //   background and used next time. Nothing saved yet (first visit): from the network.
 // - pdf.js, mammoth and the fonts never change at the same address, so the saved copy is used first.
-const CACHE = "counsel-v1";
+const CACHE = "counsel-v2";
 const SHELL = ["./", "pocket-counsel.html", "pocket-counsel.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "favicon-32.png", "../timeclock/tc-core.js", "../timeclock/firebase-config.js"];
 const LIBS = /^https:\/\/(www\.gstatic\.com\/firebasejs\/|cdn\.jsdelivr\.net\/npm\/|fonts\.googleapis\.com\/|fonts\.gstatic\.com\/)/;
 

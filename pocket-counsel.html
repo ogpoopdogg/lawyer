@@ -1,4 +1,6 @@
+<!doctype html>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pocket Counsel</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#2e1c10">
@@ -611,7 +613,12 @@ const standalone = () => matchMedia('(display-mode: standalone)').matches || nav
 const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const inArtifact = !!window.claude || location.hostname.endsWith('claude.ai') || location.hostname.endsWith('claudeusercontent.com');
 let installPrompt = null;
-if (!inArtifact && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if (!inArtifact && 'serviceWorker' in navigator && location.protocol === 'https:'){
+  // when a new version takes over, reload once so the phone isn't left on the old copy
+  const hadOne = !!navigator.serviceWorker.controller; let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadOne && !reloaded){ reloaded = true; location.reload(); } });
+  navigator.serviceWorker.register('sw.js').then(r => r.update()).catch(() => {});
+}
 if (!inArtifact && !standalone() && isIOS) $('instB').hidden = false;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; if (!standalone()) $('instB').hidden = false; });
 window.addEventListener('appinstalled', () => { installPrompt = null; $('instB').hidden = true; $('installHelp').hidden = true; });
