@@ -1,43 +1,38 @@
 # Pocket Counsel
 
-A private, voice-enabled "all-around lawyer" chat for personal use. It defaults to Manitoba and federal Canadian law, and covers other provinces or US law when you ask.
+A private "all-around lawyer" page for personal use. It works like Garage's **Ask AI**: you type your legal question, tap **Gemini**, **Claude** or **ChatGPT**, and it turns the question into a full lawyer brief, copies it, and opens that AI in a new tab. You paste it there. No API keys, no cost. It defaults to Manitoba and federal Canadian law, and covers other provinces or US law when you pick them.
 
-**Live page:** https://claude.ai/artifact/EazCvBf3gVEx129AJVT8N5 (private to the owner)
+**Live:** `https://app.eandccourier.ca/lawyer/` (GitHub Pages, once turned on; see below), and the claude.ai Artifact https://claude.ai/artifact/EazCvBf3gVEx129AJVT8N5 (private to the owner).
 
 ## What it looks like
 
-You open the page at a law-office door (first visit only; one tap opens it). Inside is an illustrated office with an animated lawyer whose desk nameplate reads `PoopDogg`. The lawyer listens while you type or speak, writes on a legal pad while Claude works, and keeps writing while the answer streams in. Replies are text only (no spoken voice). The animations never hold up typing or answers.
+A law-office door on the first visit (one tap opens it), then an illustrated office with the lawyer at his desk (nameplate `PoopDogg`). Under it:
 
-- **Fast / Thorough** switch: Fast uses Claude's default tier at low effort for quick questions. Thorough uses the most capable tier for serious matters.
-- **Case file** panel: the key facts, dates and open questions collected so far.
-- **Also ask Gemini or ChatGPT** (under the message box): works like Garage's Ask AI, with no API keys. It turns your typed question (or, if the box is empty, your last question) into a full lawyer-style prompt with the jurisdiction, the case file facts, the recent conversation (so the other AI can check Pocket Counsel's answer), up to about 12k characters of your text documents, and the same accuracy rules. One tap copies it and opens gemini.google.com or chatgpt.com in a new tab; you paste it there. Neither site reliably fills its box from a link for this much text, so it's pasted. **See prompt** shows exactly what gets copied, and appears automatically if copying fails. Claude stays the built-in answerer.
-- **Documents:** attach many files at once, or a whole folder (PDF, Word .docx, text, email, CSV, photos). Files are read on the device: PDF text via pdf.js, Word via mammoth (both loaded from jsDelivr only when needed). Up to about 110k characters of text go with every message; above that, Claude gets an index plus `search_documents` and `read_document` tools and looks things up itself. Photos and scanned PDF pages (up to 10 pages each) are sent as images, as many per message as Claude allows; the rest wait for the next message.
-- Type or talk: the text box always works; the mic button appears where voice input is available.
+- **The question box**, with a mic button where the browser supports voice input (claude.ai dictation inside the Artifact; the browser's own speech recognition elsewhere, e.g. Chrome). The phone keyboard's mic always works too.
+- **Attach files / Attach a folder**: PDF, Word .docx, text, email, CSV and photos, read on the device (PDF via pdf.js, Word via mammoth, loaded from jsDelivr only when needed). Up to about 40,000 characters of document text go into the brief; photos are listed by name for you to upload to the AI if it asks.
+- **Case file (sent every time)**: facts that stay the same for your matter, saved on this device and added to every brief.
+- **Gemini · Claude · ChatGPT**: copies the brief and opens `gemini.google.com/app`, `claude.ai/new` or `chatgpt.com`. None of them reliably takes this much text from a link, so you paste it. The last one used is highlighted.
+- **See what gets sent**: the exact brief and its length. It opens on its own if the copy fails, so you can copy it by hand.
+- **New case**: tap twice to clear the question, case file and documents.
 
-## How it runs
+Everything stays on the device (localStorage) until you paste it somewhere.
 
-`pocket-counsel.html` is published as a claude.ai Artifact. It uses two Artifact runtime capabilities, so it needs no API key and runs on the owner's own Claude account:
+## The lawyer brief
 
-| Capability | Used for |
-|---|---|
-| `sample` (with `images: true`) | Asking Claude (most capable tier), including photos of documents |
-| `dictation` | Speaking questions (Chromium browsers and the Claude desktop app only) |
+Built by `brief()` in `pocket-counsel.html`. It tells the AI to act as your own senior lawyer in a private consultation and:
 
-Opened outside claude.ai, the page loads but can't reach Claude.
+- ask up to 5 questions about your facts first if something material is missing;
+- answer like an opinion letter: deadlines first, short answer, the law (statute, section, cases, named precisely), analysis against your facts including the other side's best arguments, options with pros, cons, cost and timeline, a recommendation, exact next steps, and an offer to draft letters or filings;
+- state the law itself, never send you off to look it up or to see a lawyer or Legal Aid, and skip disclaimers;
+- never invent laws, cases, deadlines, forms or fees; check current wording on CanLII or the official site when it can search the web; say "I cannot confirm this" when unsure; flag figures that may have changed; and list every law and case relied on.
 
-## What the assistant is told
+## Hosting at app.eandccourier.ca/lawyer/
 
-The full instructions are the `RULES` constant in `pocket-counsel.html`. In short:
+`app.eandccourier.ca` is the custom domain of the `ogpoopdogg.github.io` site, so any repository with GitHub Pages turned on is served at `app.eandccourier.ca/<repo>/` (Garage is `/garage/`). For this repo:
 
-- Act like a careful general-practice lawyer and cover every area of law equally.
-- Ask up to 4 follow-up questions about missing facts before advising.
-- Never invent statutes, cases, deadlines or URLs. Say "I cannot confirm this" when something can't be verified.
-- Flag time-sensitive deadlines, but never tell the client to go find a lawyer unless asked.
-- Never send the client off to look up the law: state the rule, act and section itself. Only ask about the client's own facts.
-- End each answer with the laws it relied on, as optional CanLII (Canada) or CourtListener (US) search links.
-
-Claude can't browse the web from this page (the Artifact platform blocks it), so answers come from Claude's own legal knowledge and note when a figure may have changed.
+1. **Settings → Pages → Deploy from a branch**, branch `main`, folder `/ (root)`, Save.
+2. After a minute or two, `https://app.eandccourier.ca/lawyer/` opens `index.html`, which forwards to `pocket-counsel.html`.
 
 ## Updating
 
-Edit `pocket-counsel.html`, then republish it to the same Artifact URL with the capabilities above.
+Edit `pocket-counsel.html` and merge to `main` (Pages redeploys on its own). To update the Artifact too, republish the same file to its URL with the `dictation` capability.
