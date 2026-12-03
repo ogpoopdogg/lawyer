@@ -6,10 +6,11 @@ A private, voice-enabled "all-around lawyer" chat for personal use. It defaults 
 
 ## What it looks like
 
-You open the page at a law-office door (first visit only; one tap opens it). Inside is an illustrated office with an animated lawyer whose desk nameplate reads `ogpoopdogg`. The lawyer listens while you type or speak, writes on a legal pad while Claude works, and talks while the answer streams or is read aloud. The animations never hold up typing or answers.
+You open the page at a law-office door (first visit only; one tap opens it). Inside is an illustrated office with an animated lawyer whose desk nameplate reads `PoopDogg`. The lawyer listens while you type or speak, writes on a legal pad while Claude works, and talks while the answer streams or is read aloud. The animations never hold up typing or answers.
 
 - **Fast / Thorough** switch: Fast uses Claude's default tier at low effort for quick questions. Thorough uses the most capable tier for serious matters.
 - **Case file** panel: the key facts, dates and open questions collected so far.
+- **Documents:** attach many files at once, or a whole folder (PDF, Word .docx, text, email, CSV, photos). Files are read on the device: PDF text via pdf.js, Word via mammoth (both loaded from jsDelivr only when needed). Up to about 110k characters of text go with every message; above that, Claude gets an index plus `search_documents` and `read_document` tools and looks things up itself. Photos and scanned PDF pages (up to 10 pages each) are sent as images, as many per message as Claude allows; the rest wait for the next message.
 - Type or talk: the text box always works; the mic button appears where voice input is available.
 
 ## How it runs
